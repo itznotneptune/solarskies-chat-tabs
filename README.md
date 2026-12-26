@@ -26,9 +26,10 @@ it: this mod replaces it, and the game won't start with both. Your windows and t
 Old export files still import; move them from `config/cpextended-exports/` to `config/solarskies-chat-tabs-exports/`.
 
 ## Updates
-When the game starts, the mod asks GitHub for this repository's newest release. If there's a newer version for your
+When the game starts, and every hour on the hour, the mod asks GitHub for this repository's newest release. If there's a newer version for your
 Minecraft version, it downloads that jar into the same `mods` folder and checks it against the checksum GitHub publishes.
-The new version is used from the next game start and deletes the old jar. Turn this off with **Settings** →
+The new version is used from the next game start and deletes the old jar. Until then, a popup and a chat message only you
+see remind you every hour. Turn this off with **Settings** →
 **Update automatically**. Nothing about you or your settings is sent.
 
 ## Settings menu

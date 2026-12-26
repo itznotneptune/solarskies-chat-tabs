@@ -40,6 +40,7 @@ public final class SolarChatTabs implements ClientModInitializer {
 			Capture.onTick(client.gui.hud.getChat());
 			UnreadTracker.tick();
 			ConfigManager.get().tick();
+			Updater.tick(ConfigManager.get().config().autoUpdate());
 			OrphanRestore.tick(client);
 			Keybinds.tick(client);
 		});
