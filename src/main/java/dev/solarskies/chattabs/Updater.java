@@ -9,6 +9,7 @@ import net.fabricmc.loader.api.ModContainer;
 import net.fabricmc.loader.api.Version;
 import net.fabricmc.loader.api.VersionParsingException;
 import net.fabricmc.loader.api.metadata.ModOrigin;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.network.chat.Component;
@@ -27,6 +28,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
 import java.time.Duration;
+import java.time.LocalTime;
 import java.util.HexFormat;
 import java.util.concurrent.TimeUnit;
 import java.util.zip.ZipEntry;
@@ -45,6 +47,9 @@ public final class Updater {
 
 	private static volatile Component status = Component.translatable("solarchattabs.update.not_checked");
 	private static volatile boolean busy;
+	/** The version downloaded in this session, waiting for a restart. */
+	private static volatile @Nullable String pending;
+	private static int hour = LocalTime.now().getHour();
 
 	private Updater() {}
 
@@ -60,6 +65,14 @@ public final class Updater {
 	public static void start(boolean check) {
 		Path own = ownJar();
 		if (own != null) removeOlder(own);
+		if (check) check();
+	}
+
+	/** Every tick: when the clock reaches a new hour, looks again, which also reminds of an update waiting for a restart. */
+	public static void tick(boolean check) {
+		int now = LocalTime.now().getHour();
+		if (now == hour) return;
+		hour = now;
 		if (check) check();
 	}
 
@@ -86,7 +99,8 @@ public final class Updater {
 				}
 			} catch (Exception e) {
 				SolarChatTabs.LOGGER.warn("Update check failed", e);
-				status = Component.translatable("solarchattabs.update.failed");
+				if (pending != null) ready(pending);
+				else status = Component.translatable("solarchattabs.update.failed");
 			} finally {
 				busy = false;
 			}
@@ -95,12 +109,17 @@ public final class Updater {
 		t.start();
 	}
 
+	/** Tells the player, with a popup and in chat when in a world. */
 	private static void ready(String version) {
+		pending = version;
 		SolarChatTabs.LOGGER.info("Version {} downloaded; it's used from the next game start", version);
 		status = Component.translatable("solarchattabs.update.ready", version);
 		Minecraft mc = Minecraft.getInstance();
-		mc.execute(() -> SystemToast.add(mc.getToastManager(), new SystemToast.SystemToastId(),
-				Component.translatable("solarchattabs.update.toast.title", version), Component.translatable("solarchattabs.update.toast.body")));
+		mc.execute(() -> {
+			SystemToast.add(mc.getToastManager(), new SystemToast.SystemToastId(),
+					Component.translatable("solarchattabs.update.toast.title", version), Component.translatable("solarchattabs.update.toast.body"));
+			if (mc.player != null) mc.gui.getChat().addMessage(Component.translatable("solarchattabs.update.chat", version).withStyle(ChatFormatting.GOLD));
+		});
 	}
 
 	public static String version() {
