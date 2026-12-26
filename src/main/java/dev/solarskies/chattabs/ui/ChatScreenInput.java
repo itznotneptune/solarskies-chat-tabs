@@ -14,13 +14,17 @@ import dev.solarskies.chattabs.render.RenderSupport;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Options;
+import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Style;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 /**
  * Chat-open rendering hooks and P11 input for the {@link ChatScreen}, through Fabric's per-screen events only.
@@ -164,11 +168,13 @@ public final class ChatScreenInput {
 		switch (d.kind()) {
 			case MOVE -> {
 				int[] r = {(int) Math.round(e.x() - d.grabX()), (int) Math.round(e.y() - d.grabY()), d.startRect()[2], d.startRect()[3]};
+				if (!e.hasShiftDown()) r = Snap.apply(r, false, snapTargets(d.windowId(), sw, sh));
 				dragRect = clampOnScreen(r, sw, sh);
 				RenderSupport.setOverride(d.windowId(), dragRect);
 			}
 			case RESIZE -> {
 				int[] r = {d.startRect()[0], d.startRect()[1], (int) Math.round(d.startRect()[2] + e.x() - d.grabX()), (int) Math.round(d.startRect()[3] + e.y() - d.grabY())};
+				if (!e.hasShiftDown()) r = Snap.apply(r, true, snapTargets(d.windowId(), sw, sh));
 				r[2] = Math.max(40, Math.min(r[2], sw - r[0]));
 				r[3] = Math.max(ChatOpenRenderer.STRIP_H + 20, Math.min(r[3], sh - r[1]));
 				dragRect = r;
@@ -249,6 +255,20 @@ public final class ChatScreenInput {
 	private static void scrollbarTo(String windowId, int[] body, int maxScroll, double y) {
 		double f = 1.0 - Math.max(0, Math.min(1, (y - body[1]) / Math.max(1.0, body[3])));
 		ChatOpenRenderer.setScroll(windowId, (int) Math.round(f * maxScroll));
+	}
+
+	/** What a dragged window snaps to: the screen, the chat input bar, the main chat and the other windows drawn. */
+	private static List<int[]> snapTargets(String windowId, int sw, int sh) {
+		List<int[]> out = new ArrayList<>();
+		out.add(new int[]{0, 0, sw, sh});
+		out.add(new int[]{2, sh - 14, sw - 4, 14}); // vanilla's input bar starts 14 above the bottom
+		Options o = Minecraft.getInstance().options;
+		int w = (int) Math.ceil(ChatComponent.getWidth(o.chatWidth().get()) + 12 * o.chatScale().get()); // vanilla draws 12 unscaled pixels of margin
+		int line = (int) (9 * (o.chatLineSpacing().get() + 1)); // whole lines only, like vanilla
+		int h = (int) Math.ceil(ChatComponent.getHeight(o.chatHeightFocused().get()) / line * line * o.chatScale().get());
+		out.add(new int[]{0, sh - 40 - h, w, h});
+		for (ChatOpenRenderer.Layout l : ChatOpenRenderer.lastLayouts()) if (!l.windowId().equals(windowId)) out.add(l.rect());
+		return out;
 	}
 
 	private static int[] clampOnScreen(int[] r, int sw, int sh) {
