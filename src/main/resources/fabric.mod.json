@@ -4,7 +4,7 @@
   "version": "${version}",
   "name": "SolarSkies Chat Tabs",
   "description": "SolarSkies staff mod that sorts chat into separate windows and tabs. Add-on for Chat Patches; not affiliated with or endorsed by the Chat Patches project.",
-  "authors": ["Neptune"],
+  "authors": ["ItzNotNeptune"],
   "icon": "assets/solarchattabs/icon.png",
   "contact": {
     "sources": "https://github.com/itznotneptune/solarskies-chat-tabs",
