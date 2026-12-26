@@ -32,6 +32,7 @@ public final class SolarChatTabs implements ClientModInitializer {
 		ClientLifecycleEvents.CLIENT_STARTED.register(client -> {
 			ChatPatchesAdapter.get().selfCheck();
 			ConfigManager.get().startup(); // config/solarskies-chat-tabs.json: the routing configuration
+			Updater.start(ConfigManager.get().config().autoUpdate());
 			Diagnostics.event("startup", "degraded", ChatPatchesAdapter.get().isDegraded());
 		});
 		// Liveness pruning also runs on a tick check, never inside screen input handlers.

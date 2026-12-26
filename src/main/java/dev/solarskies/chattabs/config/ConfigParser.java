@@ -99,6 +99,7 @@ public final class ConfigParser {
 		JsonObject general = object(root, "general", issues, "general");
 		boolean enabled = bool(general, "enabled", true, issues, "general.enabled");
 		boolean hiding = bool(general, "hidingEnabled", true, issues, "general.hidingEnabled");
+		boolean autoUpdate = bool(general, "autoUpdate", true, issues, "general.autoUpdate");
 		JsonObject ap = object(root, "appearance", issues, "appearance");
 		ExtendedConfig.Appearance appearance = new ExtendedConfig.Appearance(num(ap, "backgroundOpacity", issues), num(ap, "textOpacity", issues),
 				num(ap, "scale", issues), num(ap, "lineSpacing", issues));
@@ -118,7 +119,7 @@ public final class ConfigParser {
 				windows.add(window(we.getAsJsonObject(), i, windowIds, issues));
 			}
 		}
-		return new ExtendedConfig(root, version, newer, enabled, hiding, appearance, List.copyOf(windows), List.copyOf(issues));
+		return new ExtendedConfig(root, version, newer, enabled, hiding, autoUpdate, appearance, List.copyOf(windows), List.copyOf(issues));
 	}
 
 	private static ExtendedConfig.Window window(JsonObject w, int index, Set<String> ids, List<String> issues) {

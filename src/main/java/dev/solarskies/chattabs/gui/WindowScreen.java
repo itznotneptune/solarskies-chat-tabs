@@ -66,7 +66,7 @@ public final class WindowScreen extends BaseScreen {
 		ExtendedConfig.Tab shown = w.shownTab();
 		if (w.tabs().size() > 1) {
 			card(Component.translatable("solarchattabs.gui.selected_tab.title"), Component.translatable("solarchattabs.gui.selected_tab.desc"),
-					new SolarButton(Component.literal(shown == null ? "-" : name(shown)), 100, b -> cycleSelected()));
+					new SolarButton(Component.literal(shown == null ? "-" : name(shown)), b -> cycleSelected()));
 		}
 
 		section(Component.translatable("solarchattabs.gui.tabs"), button("solarchattabs.gui.add_tab", this::addTab).primary());

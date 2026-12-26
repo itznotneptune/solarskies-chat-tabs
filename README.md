@@ -25,11 +25,18 @@ Put the jar in your `mods` folder, next to Fabric API, Chat Patches and YACL. Re
 it: this mod replaces it, and the game won't start with both. Your windows and tabs are copied over on the first start.
 Old export files still import; move them from `config/cpextended-exports/` to `config/solarskies-chat-tabs-exports/`.
 
+## Updates
+When the game starts, the mod asks GitHub for this repository's newest release. If there's a newer version for your
+Minecraft version, it downloads that jar into the same `mods` folder and checks it against the checksum GitHub publishes.
+The new version is used from the next game start and deletes the old jar. Turn this off with **Settings** →
+**Update automatically**. Nothing about you or your settings is sent.
+
 ## Settings menu
 Bind **Open configuration** under Options → Controls → Key Binds → SolarSkies Chat Tabs (unbound by default), use Mod
 Menu, or right-click a chat window and choose **Window settings...**.
 
 - **General**: the global hiding switch and the list of windows.
+- **Settings**: updates, and the opacity, text size and line spacing of chat windows.
 - **A window**: its on/off and visible switches, and its tabs. Add, edit, move or delete tabs here.
 - **A tab**: its name, switches and filters. Click **Save** to apply them. Filters apply to new messages only.
 - **Import / Export**: share or back up everything, one window or one tab. Importing only adds; it never changes what you have.

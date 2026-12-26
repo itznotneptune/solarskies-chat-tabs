@@ -85,7 +85,7 @@ abstract class BaseScreen extends Screen {
 		ph = Math.min(340, height - 16);
 		px = (width - pw) / 2;
 		py = (height - ph) / 2;
-		int side = pw < 400 ? 88 : 124;
+		int side = pw < 400 ? 88 : pw < 500 ? 124 : 148;
 		int inner = ph - HEADER - FOOTER;
 		nav.bounds(px + 1, py + HEADER + 1, side, inner - 2);
 		content.bounds(px + side + 8, py + HEADER + 6, pw - side - 16, inner - 12);
@@ -103,6 +103,8 @@ abstract class BaseScreen extends Screen {
 	private void buildNav() {
 		nav.length = 6;
 		navEntry(Component.translatable("solarchattabs.gui.general"), 0, this instanceof ConfigScreen, null, this::root);
+		navEntry(Component.translatable("solarchattabs.gui.settings"), 0, this instanceof SettingsScreen, null, () -> new SettingsScreen(root()));
+		navEntry(Component.translatable("solarchattabs.gui.transfer"), 0, this instanceof TransferScreen, null, () -> new TransferScreen(root()));
 		for (ExtendedConfig.Window w : ConfigManager.get().config().windows()) {
 			String id = w.id();
 			if (id == null || w.suspended()) continue;
@@ -115,7 +117,6 @@ abstract class BaseScreen extends Screen {
 				navEntry(Component.literal(WindowScreen.label(t)), 8, t.id().equals(navTab()), null, () -> new TabScreen(new WindowScreen(root(), id), t.id()));
 			}
 		}
-		navEntry(Component.translatable("solarchattabs.gui.transfer"), 0, this instanceof TransferScreen, null, () -> new TransferScreen(root()));
 	}
 
 	private void navEntry(Component label, int indent, boolean selected, @Nullable Component tooltip, Supplier<Screen> target) {
@@ -123,7 +124,7 @@ abstract class BaseScreen extends Screen {
 		if (tooltip != null) b.setTooltip(Tooltip.create(tooltip));
 		b.setX(nav.x + 4);
 		nav.widgets.put(b, nav.length);
-		nav.length += SolarButton.H + 2;
+		nav.length += b.getHeight() + 2;
 		addWidget(b);
 	}
 
@@ -158,9 +159,12 @@ abstract class BaseScreen extends Screen {
 			add(controls[i], x, content.length + 1);
 			x -= GAP;
 		}
-		String text = SolarButton.clip(font, heading.getString(), x - content.x - 4);
-		texts.add(new Text(Component.literal(text).getVisualOrderText(), content.x + 2, content.length + 5, Draw.GOLD));
-		content.length += 20;
+		int y = content.length + 5;
+		for (FormattedCharSequence line : font.split(heading, x - content.x - 4)) {
+			texts.add(new Text(line, content.x + 2, y, Draw.GOLD));
+			y += 10;
+		}
+		content.length = Math.max(content.length + 20, y + 3);
 	}
 
 	protected void card(Component title, @Nullable Component text, AbstractWidget... controls) {

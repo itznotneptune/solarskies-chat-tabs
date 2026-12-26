@@ -16,7 +16,7 @@ import java.util.List;
  * reads it. Entries that can't be understood (no usable id, wrong shape, duplicate id) are kept in the raw tree,
  * flagged and suspended, and never reactivated.
  */
-public record ExtendedConfig(JsonObject raw, int schemaVersion, boolean newerSchema, boolean enabled, boolean hidingEnabled,
+public record ExtendedConfig(JsonObject raw, int schemaVersion, boolean newerSchema, boolean enabled, boolean hidingEnabled, boolean autoUpdate,
 		Appearance appearance, List<Window> windows, List<String> issues) {
 	public static final int SCHEMA_VERSION = 1;
 
