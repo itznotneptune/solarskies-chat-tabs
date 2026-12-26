@@ -17,9 +17,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * One window: enabled state, the selected tab, its tabs (open, move to another window, delete) and deleting the window.
@@ -28,8 +26,6 @@ import java.util.Map;
  */
 public final class WindowScreen extends BaseScreen {
 	private final String windowId;
-	/** Chosen destination per tab for the Move action. */
-	private final Map<String, String> moveTargets = new HashMap<>();
 
 	public WindowScreen(Screen parent, String windowId) {
 		super(Component.literal(title(windowId)), parent);
@@ -66,7 +62,8 @@ public final class WindowScreen extends BaseScreen {
 		ExtendedConfig.Tab shown = w.shownTab();
 		if (w.tabs().size() > 1) {
 			card(Component.translatable("solarchattabs.gui.selected_tab.title"), Component.translatable("solarchattabs.gui.selected_tab.desc"),
-					new SolarButton(Component.literal(shown == null ? "-" : name(shown)), b -> cycleSelected()));
+					dropdown(Component.literal(shown == null ? "-" : name(shown)), w.tabs().stream().filter(t -> t.id() != null)
+							.map(t -> new Choice(Component.literal(name(t)), t == shown, () -> apply(new ConfigEdit.SelectTab(windowId, t.id())))).toList()));
 		}
 
 		section(Component.translatable("solarchattabs.gui.tabs"), button("solarchattabs.gui.add_tab", this::addTab).primary());
@@ -97,12 +94,8 @@ public final class WindowScreen extends BaseScreen {
 		List<AbstractWidget> controls = new ArrayList<>();
 		controls.add(button("solarchattabs.gui.edit", () -> show(new TabScreen(this, tabId))).enabled(t.config() != null));
 		if (!others.isEmpty()) {
-			String target = moveTargets.getOrDefault(tabId, others.get(0));
-			controls.add(new SolarButton(Component.literal("-> " + Labels.window(target)), b -> {
-				moveTargets.put(tabId, others.get((others.indexOf(target) + 1) % others.size()));
-				rebuildWidgets();
-			}).enabled(others.size() > 1).tip(Component.translatable("solarchattabs.gui.move_target.tooltip", title(target))));
-			controls.add(button("solarchattabs.gui.move", () -> moveTab(tabId, target)));
+			controls.add(dropdown(Component.translatable("solarchattabs.gui.move"), others.stream()
+					.map(o -> new Choice(Component.literal(title(o)), false, () -> moveTab(tabId, o))).toList()));
 		}
 		controls.add(button("solarchattabs.gui.delete", () -> confirm(
 				Component.translatable("solarchattabs.gui.delete_tab"), Component.translatable("solarchattabs.gui.delete_tab.confirm", label(t)),
@@ -132,14 +125,6 @@ public final class WindowScreen extends BaseScreen {
 		if (t.config() == null) return true;
 		for (RoutingConfig.CompiledTab ct : Router.get().config().tabs()) if (ct.id().equals(t.id()) && ct.suspended()) return true;
 		return st != null && st.isRuntimeSuspended();
-	}
-
-	private void cycleSelected() {
-		ExtendedConfig.Window w = window();
-		List<ExtendedConfig.Tab> tabs = w.tabs().stream().filter(t -> t.id() != null).toList();
-		ExtendedConfig.Tab shown = w.shownTab();
-		int k = Math.max(0, tabs.indexOf(shown));
-		apply(new ConfigEdit.SelectTab(windowId, tabs.get((k + 1) % tabs.size()).id()));
 	}
 
 	private void addTab() {
