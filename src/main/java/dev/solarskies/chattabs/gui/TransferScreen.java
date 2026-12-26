@@ -28,6 +28,8 @@ public final class TransferScreen extends BaseScreen {
 		card(Component.translatable("solarchattabs.gui.transfer.export_all.title"), Component.translatable("solarchattabs.gui.transfer.export_all.desc"),
 				button("solarchattabs.gui.transfer.export_all", () -> show(new ExportScreen(this, Component.translatable("solarchattabs.gui.transfer.everything"),
 						"layout", "all", () -> LayoutTransfer.exportLayout(ConfigManager.get().config())))));
+		card(Component.translatable("solarchattabs.gui.transfer.preset.title"), Component.translatable("solarchattabs.gui.transfer.preset.desc"),
+				button("solarchattabs.gui.transfer.preset", () -> importText(LayoutFiles.staffPreset(), "the staff preset")));
 		card(Component.translatable("solarchattabs.gui.transfer.import"), Component.translatable("solarchattabs.gui.transfer.import.tooltip"),
 				button("solarchattabs.gui.transfer.paste", () -> importText(minecraft.keyboardHandler.getClipboard(), "the clipboard")).primary());
 		section(Component.translatable("solarchattabs.gui.transfer.files"), button("solarchattabs.gui.transfer.open_folder", () -> ExportScreen.openFolder(this)));
