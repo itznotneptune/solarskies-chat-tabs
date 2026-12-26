@@ -9,6 +9,7 @@ import net.fabricmc.loader.api.ModContainer;
 import net.fabricmc.loader.api.Version;
 import net.fabricmc.loader.api.VersionParsingException;
 import net.fabricmc.loader.api.metadata.ModOrigin;
+import net.fabricmc.loader.api.metadata.version.VersionPredicate;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.toasts.SystemToast;
@@ -30,14 +31,15 @@ import java.security.MessageDigest;
 import java.time.Duration;
 import java.time.LocalTime;
 import java.util.HexFormat;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 /**
  * Downloads new versions from the mod's GitHub releases. The new jar goes next to the running one, which can't be
- * replaced while the game runs: with both present, Fabric Loader starts the newest one that works with the installed
- * mods, and that version then deletes the older jar.
+ * replaced while the game runs; {@link OldJarRemover} deletes that one once the game has closed. If it couldn't, the
+ * new version deletes it when it starts, or this one tries again the next time it closes.
  */
 public final class Updater {
 	private static final String REPO = "itznotneptune/solarskies-chat-tabs";
@@ -49,6 +51,8 @@ public final class Updater {
 	private static volatile boolean busy;
 	/** The version downloaded in this session, waiting for a restart. */
 	private static volatile @Nullable String pending;
+	/** Used by the update thread only. */
+	private static @Nullable Path pendingJar;
 	private static int hour = LocalTime.now().getHour();
 
 	private Updater() {}
@@ -93,6 +97,16 @@ public final class Updater {
 				if (r != null) {
 					Path target = own.resolveSibling(r.file());
 					if (!Files.exists(target)) download(r, target);
+					String missing = missingDependency(target);
+					if (missing != null) {
+						Files.delete(target); // the game wouldn't start with it
+						throw new IOException("Version " + r.version() + " needs " + missing + "; not used");
+					}
+					if (!target.equals(pendingJar)) {
+						if (pendingJar != null) Files.deleteIfExists(pendingJar); // an update this one replaces
+						pendingJar = target;
+						OldJarRemover.onExit(own, target);
+					}
 					ready(r.version());
 				} else {
 					status = Component.translatable("solarchattabs.update.current");
@@ -182,12 +196,28 @@ public final class Updater {
 		return res.body();
 	}
 
-	/** The version in a jar's fabric.mod.json if it's this mod, else null. */
-	private static @Nullable String versionOf(Path jar) {
+	/** The first dependency of the jar that isn't installed in a matching version, or null. */
+	private static @Nullable String missingDependency(Path jar) throws IOException, VersionParsingException {
+		for (Map.Entry<String, JsonElement> d : metadata(jar).getAsJsonObject("depends").entrySet()) {
+			ModContainer mod = FabricLoader.getInstance().getModContainer(d.getKey()).orElse(null);
+			String wanted = d.getValue().getAsString();
+			if (mod == null || !VersionPredicate.parse(wanted).test(mod.getMetadata().getVersion())) return d.getKey() + " " + wanted;
+		}
+		return null;
+	}
+
+	private static JsonObject metadata(Path jar) throws IOException {
 		try (ZipFile zip = new ZipFile(jar.toFile())) {
 			ZipEntry e = zip.getEntry("fabric.mod.json");
-			if (e == null) return null;
-			JsonObject o = JsonParser.parseString(new String(zip.getInputStream(e).readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject();
+			if (e == null) throw new IOException(jar.getFileName() + " isn't a Fabric mod");
+			return JsonParser.parseString(new String(zip.getInputStream(e).readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject();
+		}
+	}
+
+	/** The version in a jar's fabric.mod.json if it's this mod, else null. */
+	private static @Nullable String versionOf(Path jar) {
+		try {
+			JsonObject o = metadata(jar);
 			return SolarChatTabs.MOD_ID.equals(o.get("id").getAsString()) ? o.get("version").getAsString() : null;
 		} catch (IOException | RuntimeException e) {
 			return null;
