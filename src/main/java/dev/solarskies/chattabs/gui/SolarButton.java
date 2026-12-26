@@ -7,6 +7,9 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
+
+import java.util.List;
 
 /** Vanilla buttons (keyboard, narration, tooltips) drawn in the Solar look. */
 class SolarButton extends Button {
@@ -64,19 +67,22 @@ class SolarButton extends Button {
 			if (active && isHoveredOrFocused()) Draw.pill(g, x - 1, y - 1, x + 25, y + 13, Draw.TEXT);
 			Draw.pill(g, x, y, x + 24, y + 12, on && active ? Draw.ACCENT : 0xFF45426B);
 			int knob = x + (on ? 14 : 2);
-			Draw.pill(g, knob, y + 2, knob + 8, y + 10, active ? Draw.TEXT : Draw.MUTED);
+			Draw.pill(g, knob, y + 2, knob + 8, y + 10, active ? 0xFFFFF4E0 : Draw.MUTED); // not pure white: some server resource packs hide white shapes
 		}
 	}
 
-	/** A sidebar entry. */
+	/** A sidebar entry, as tall as its full name needs. */
 	static final class Nav extends SolarButton {
 		private final boolean selected;
 		private final int indent;
+		private final List<FormattedCharSequence> lines;
 
 		Nav(Component label, int width, int indent, boolean selected, Runnable open) {
 			super(label, width, b -> open.run());
 			this.selected = selected;
 			this.indent = indent;
+			lines = Minecraft.getInstance().font.split(label, width - 10 - indent);
+			setHeight(H + 10 * (Math.max(1, lines.size()) - 1));
 		}
 
 		@Override
@@ -86,7 +92,7 @@ class SolarButton extends Button {
 			if (selected || hot) Draw.round(g, x, y, getRight(), getBottom(), selected ? Draw.SELECTED : Draw.CARD_HOVER);
 			if (selected) g.fill(x, y + 2, x + 2, getBottom() - 2, Draw.ACCENT);
 			Font font = Minecraft.getInstance().font;
-			g.text(font, clip(font, getMessage().getString(), width - 10 - indent), x + 7 + indent, y + 4, selected || hot ? Draw.TEXT : Draw.MUTED, false);
+			for (int i = 0; i < lines.size(); i++) g.text(font, lines.get(i), x + 7 + indent, y + 4 + i * 10, selected || hot ? Draw.TEXT : Draw.MUTED, false);
 		}
 	}
 }

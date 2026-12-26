@@ -3,6 +3,7 @@ package dev.solarskies.chattabs.config;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import dev.solarskies.chattabs.filter.FilterSpec;
@@ -37,13 +38,31 @@ public sealed interface ConfigEdit {
 	/** The global hiding switch ({@code general.hidingEnabled}). Turning it off never orphans: hidden messages stay in their tabs. */
 	record SetHidingEnabled(boolean enabled) implements ConfigEdit {
 		public Result apply(JsonObject root, ExtendedConfig view) {
-			JsonElement g = root.get("general");
-			if (g != null && !g.isJsonObject()) return Result.rejected("general is not an object in the file; edit the file to fix it");
-			JsonObject general = g == null ? new JsonObject() : g.getAsJsonObject();
-			general.addProperty("hidingEnabled", enabled);
-			root.add("general", general);
-			return Result.OK;
+			return set(root, "general", "hidingEnabled", new JsonPrimitive(enabled));
 		}
+	}
+
+	/** Whether new versions are downloaded at game start ({@code general.autoUpdate}). */
+	record SetAutoUpdate(boolean enabled) implements ConfigEdit {
+		public Result apply(JsonObject root, ExtendedConfig view) {
+			return set(root, "general", "autoUpdate", new JsonPrimitive(enabled));
+		}
+	}
+
+	/** Sets one of the {@code appearance} values; null follows Minecraft's own chat setting. */
+	record SetAppearance(String key, @Nullable Double value) implements ConfigEdit {
+		public Result apply(JsonObject root, ExtendedConfig view) {
+			return set(root, "appearance", key, value == null ? JsonNull.INSTANCE : new JsonPrimitive(value));
+		}
+	}
+
+	private static Result set(JsonObject root, String section, String key, JsonElement value) {
+		JsonElement e = root.get(section);
+		if (e != null && !e.isJsonObject()) return Result.rejected(section + " is not an object in the file; edit the file to fix it");
+		JsonObject o = e == null ? new JsonObject() : e.getAsJsonObject();
+		o.add(key, value);
+		root.add(section, o);
+		return Result.OK;
 	}
 
 	// ---------------------------------------------------------------- window edits
