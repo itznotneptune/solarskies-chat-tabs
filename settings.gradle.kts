@@ -6,4 +6,4 @@ pluginManagement {
     }
 }
 
-rootProject.name = "solarchattabs"
+rootProject.name = "solarskies-chat-tabs"

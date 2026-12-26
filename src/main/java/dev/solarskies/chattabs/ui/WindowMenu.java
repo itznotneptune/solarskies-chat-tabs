@@ -13,7 +13,7 @@ import dev.solarskies.chattabs.gui.TabScreen;
 import dev.solarskies.chattabs.gui.WindowScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -130,7 +130,7 @@ public final class WindowMenu {
 	}
 
 	/** Draws the menu (afterExtract, in its own stratum), closing it if its window isn't drawn any more. */
-	public static void render(GuiGraphics g, Font font, int mx, int my, boolean windowDrawn) {
+	public static void render(GuiGraphicsExtractor g, Font font, int mx, int my, boolean windowDrawn) {
 		if (!isOpen()) return;
 		if (!windowDrawn) {
 			close();
@@ -147,7 +147,7 @@ public final class WindowMenu {
 				g.fill(r[0] + 1, iy, r[0] + r[2] - 1, iy + ITEM_H, Draw.SELECTED);
 				g.fill(r[0] + 1, iy, r[0] + 3, iy + ITEM_H, Draw.ACCENT);
 			}
-			g.drawString(font, item.label(), r[0] + PAD + 2, iy + 2, item.active() ? Draw.TEXT : Draw.FAINT, false);
+			g.text(font, item.label(), r[0] + PAD + 2, iy + 2, item.active() ? Draw.TEXT : Draw.FAINT, false);
 		}
 	}
 
@@ -172,11 +172,11 @@ public final class WindowMenu {
 		ConfigManager.EditOutcome o = ConfigManager.get().edit(new ConfigEdit.SetWindowHidden(window, true));
 		if (!o.applied()) return;
 		Minecraft mc = Minecraft.getInstance();
-		SystemToast.add(mc.getToastManager(), new SystemToast.SystemToastId(),
+		SystemToast.add(mc.gui.toastManager(), new SystemToast.SystemToastId(),
 				Component.translatable("solarchattabs.toast.hidden.title"), Component.translatable("solarchattabs.toast.hidden.body"));
 	}
 
 	private static void show(Screen screen) {
-		Minecraft.getInstance().setScreen(screen);
+		Minecraft.getInstance().gui.setScreen(screen);
 	}
 }

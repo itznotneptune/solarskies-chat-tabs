@@ -1,5 +1,5 @@
 plugins {
-    id("net.fabricmc.fabric-loom-remap") version "1.18.4"
+    id("net.fabricmc.fabric-loom") version "1.19.4"
 }
 
 // The jar name carries the Minecraft version, e.g. solarchattabs-1.0.0+1.21.11.jar
@@ -14,7 +14,7 @@ val chatPatchesVersion = project.property("chatpatches_version") as String
 val yaclVersion = project.property("yacl_version") as String
 
 // Fabric API modules the mod uses. Each is declared in fabric.mod.json with a lower bound at the version built here.
-val fabricModules = listOf("fabric-lifecycle-events-v1", "fabric-rendering-v1", "fabric-screen-api-v1", "fabric-key-binding-api-v1")
+val fabricModules = listOf("fabric-lifecycle-events-v1", "fabric-rendering-v1", "fabric-screen-api-v1", "fabric-key-mapping-api-v1")
 
 repositories {
     mavenCentral()
@@ -29,15 +29,14 @@ java {
 }
 
 tasks.withType<JavaCompile>().configureEach {
-    options.release.set(21)
+    options.release.set(25)
     options.encoding = "UTF-8"
 }
 
 dependencies {
     minecraft("com.mojang:minecraft:$minecraftVersion")
-    mappings(loom.officialMojangMappings())
-    modImplementation("net.fabricmc:fabric-loader:$loaderVersion")
-    for (m in fabricModules) modImplementation(fabricApi.module(m, fabricApiVersion))
+    implementation("net.fabricmc:fabric-loader:$loaderVersion")
+    for (m in fabricModules) implementation(fabricApi.module(m, fabricApiVersion))
 
     // Regex filters: RE2/J, bundled as a nested jar so players need nothing extra.
     val re2j = "com.google.re2j:re2j:${project.property("re2j_version")}"
@@ -45,15 +44,15 @@ dependencies {
     include(re2j)
 
     // Optional Mod Menu integration.
-    modCompileOnly("maven.modrinth:modmenu:${project.property("modmenu_version")}")
+    compileOnly("maven.modrinth:modmenu:${project.property("modmenu_version")}")
 
     // Chat Patches is never bundled.
-    modCompileOnly("maven.modrinth:chatpatches:$chatPatchesVersion")
+    compileOnly("maven.modrinth:chatpatches:$chatPatchesVersion")
 
     // Dev runtime only. YACL (Chat Patches' dependency) requires the whole Fabric API, so the dev runtime has it.
-    modLocalRuntime("net.fabricmc.fabric-api:fabric-api:$fabricApiVersion")
-    modLocalRuntime("maven.modrinth:chatpatches:$chatPatchesVersion")
-    modLocalRuntime("maven.modrinth:yacl:$yaclVersion")
+    localRuntime("net.fabricmc.fabric-api:fabric-api:$fabricApiVersion")
+    localRuntime("maven.modrinth:chatpatches:$chatPatchesVersion")
+    localRuntime("maven.modrinth:yacl:$yaclVersion")
     // YACL's nested jars aren't loaded by the dev runtime; provide them explicitly.
     localRuntime("org.quiltmc.parsers:json:0.2.1")
     localRuntime("org.quiltmc.parsers:gson:0.2.1")
@@ -68,7 +67,7 @@ tasks.processResources {
         "lifecycle_version" to fabricApi.moduleVersion("fabric-lifecycle-events-v1", fabricApiVersion),
         "rendering_version" to fabricApi.moduleVersion("fabric-rendering-v1", fabricApiVersion),
         "screen_version" to fabricApi.moduleVersion("fabric-screen-api-v1", fabricApiVersion),
-        "keybinding_version" to fabricApi.moduleVersion("fabric-key-binding-api-v1", fabricApiVersion),
+        "keybinding_version" to fabricApi.moduleVersion("fabric-key-mapping-api-v1", fabricApiVersion),
     )
     inputs.properties(props)
     filesMatching("fabric.mod.json") { expand(props) }

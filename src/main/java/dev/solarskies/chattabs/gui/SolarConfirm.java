@@ -2,7 +2,7 @@
 package dev.solarskies.chattabs.gui;
 
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.network.chat.Component;
@@ -20,8 +20,8 @@ final class SolarConfirm extends ConfirmScreen {
 	}
 
 	@Override
-	public void renderBackground(GuiGraphics g, int mx, int my, float delta) {
-		super.renderBackground(g, mx, my, delta);
+	public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float delta) {
+		super.extractBackground(g, mx, my, delta);
 		int x = layout.getX() - 14, y = layout.getY() - 12, right = layout.getX() + layout.getWidth() + 14, bottom = layout.getY() + layout.getHeight() + 12;
 		Draw.panel(g, x, y, right, bottom, Draw.PANEL, Draw.BORDER);
 		g.fill(x + 1, y, right - 1, y + 1, Draw.ACCENT);

@@ -5,7 +5,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import dev.solarskies.chattabs.SolarChatTabs;
 import dev.solarskies.chattabs.config.ConfigEdit;
 import dev.solarskies.chattabs.config.ConfigManager;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
@@ -33,17 +33,17 @@ public final class Keybinds {
 			category = KeyMapping.Category.MISC;
 			customCategory = false;
 		}
-		openConfig = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.solarchattabs.open_config", InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), category));
-		showHidden = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.solarchattabs.show_hidden", InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), category));
+		openConfig = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.solarchattabs.open_config", InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), category));
+		showHidden = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.solarchattabs.show_hidden", InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), category));
 	}
 
 	/** Client tick. */
 	public static void tick(Minecraft mc) {
 		while (openConfig.consumeClick()) {
-			if (mc.screen == null && mc.level != null) mc.setScreen(new ConfigScreen(null));
+			if (mc.gui.screen() == null && mc.level != null) mc.gui.setScreen(new ConfigScreen(null));
 		}
 		while (showHidden.consumeClick()) {
-			if (mc.screen == null) ConfigManager.get().edit(new ConfigEdit.ShowAllWindows());
+			if (mc.gui.screen() == null) ConfigManager.get().edit(new ConfigEdit.ShowAllWindows());
 		}
 	}
 

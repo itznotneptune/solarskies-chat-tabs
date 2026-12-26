@@ -6,7 +6,7 @@ import dev.solarskies.chattabs.config.ConfigEdit;
 import dev.solarskies.chattabs.config.ConfigManager;
 import dev.solarskies.chattabs.config.ExtendedConfig;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
@@ -353,7 +353,7 @@ abstract class BaseScreen extends Screen {
 
 	/** Opens another screen (the one place that knows how this Minecraft version switches screens). */
 	protected void show(@Nullable Screen next) {
-		minecraft.setScreen(next);
+		minecraft.gui.setScreen(next);
 	}
 
 	protected void setStatus(String text, boolean error) {
@@ -370,7 +370,7 @@ abstract class BaseScreen extends Screen {
 	// ---------------------------------------------------------------- drawing
 
 	@Override
-	public void render(GuiGraphics g, int mx, int my, float delta) {
+	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
 		int right = px + pw, bottom = py + ph;
 		Draw.panel(g, px, py, right, bottom, Draw.PANEL, Draw.BORDER);
 		g.fill(px + 1, py + HEADER, nav.x + nav.w, bottom - FOOTER, Draw.SIDEBAR);
@@ -387,19 +387,19 @@ abstract class BaseScreen extends Screen {
 			boolean hover = content.contains(mx, my) && my >= dy + c.y() && my < dy + c.y() + c.h();
 			Draw.round(g, content.x, dy + c.y(), content.x + content.w, dy + c.y() + c.h(), hover ? Draw.CARD_HOVER : Draw.CARD);
 		}
-		for (Text t : texts) g.drawString(font, t.line(), t.x(), dy + t.y(), t.color(), false);
+		for (Text t : texts) g.text(font, t.line(), t.x(), dy + t.y(), t.color(), false);
 		g.disableScissor();
 		pane(g, content, mx, my, delta);
 
 		footerStatus(g, mx, my);
-		super.render(g, mx, my, delta); // the footer buttons
+		super.extractRenderState(g, mx, my, delta); // the footer buttons
 	}
 
-	private void header(GuiGraphics g, int mx, int my) {
+	private void header(GuiGraphicsExtractor g, int mx, int my) {
 		g.blit(RenderPipelines.GUI_TEXTURED, LOGO, px + 8, py + 4, 0, 0, LOGO_W, LOGO_H, 256, 104, 256, 104);
 		String name = Component.translatable("solarchattabs.gui.name_short").getString();
 		int x = px + 8 + LOGO_W + 7;
-		g.drawString(font, name, x, py + 12, Draw.GOLD, true);
+		g.text(font, name, x, py + 12, Draw.GOLD, true);
 		x += font.width(name) + 6;
 
 		ConfigManager.State s = ConfigManager.get().state();
@@ -407,20 +407,20 @@ abstract class BaseScreen extends Screen {
 		String state = Component.translatable("solarchattabs.gui.state." + (s == ConfigManager.State.NORMAL ? "ok" : "off")).getString();
 		int color = s == ConfigManager.State.NORMAL ? Draw.GOOD : s == ConfigManager.State.NO_SAVE ? Draw.GOLD : Draw.BAD;
 		int sx = px + pw - 10 - font.width(state);
-		g.drawString(font, state, sx, py + 12, Draw.MUTED, false);
+		g.text(font, state, sx, py + 12, Draw.MUTED, false);
 		Draw.round(g, sx - 9, py + 13, sx - 4, py + 18, color);
-		if (x + font.width(VERSION) < sx - 14) g.drawString(font, VERSION, x, py + 12, Draw.FAINT, false);
+		if (x + font.width(VERSION) < sx - 14) g.text(font, VERSION, x, py + 12, Draw.FAINT, false);
 		if (mx >= sx - 9 && mx < px + pw && my >= py && my < py + HEADER) {
 			g.setTooltipForNextFrame(font, Component.translatable("solarchattabs.gui.state." + key), mx, my);
 		}
 	}
 
-	private void pane(GuiGraphics g, Pane p, int mx, int my, float delta) {
+	private void pane(GuiGraphicsExtractor g, Pane p, int mx, int my, float delta) {
 		g.enableScissor(p.x, p.y, p.x + p.w, p.y + p.h);
 		for (AbstractWidget w : p.widgets.keySet()) {
 			if (w.getBottom() < p.y || w.getY() > p.y + p.h) continue;
 			if (w instanceof EditBox) Draw.panel(g, w.getX() - FIELD_PAD, w.getY() - 4, w.getRight() + FIELD_PAD, w.getBottom() + 2, Draw.FIELD, w.isFocused() ? Draw.ACCENT : Draw.BORDER);
-			w.render(g, mx, my, delta);
+			w.extractRenderState(g, mx, my, delta);
 		}
 		g.disableScissor();
 		if (p.length <= p.h) return;
@@ -432,11 +432,11 @@ abstract class BaseScreen extends Screen {
 	}
 
 	/** The last result, on up to two lines; hovering shows all of a longer one. */
-	private void footerStatus(GuiGraphics g, int mx, int my) {
+	private void footerStatus(GuiGraphicsExtractor g, int mx, int my) {
 		int x = px + 10, top = py + ph - FOOTER;
 		List<FormattedCharSequence> lines = font.split(status, Math.max(40, statusW));
 		int n = Math.min(2, lines.size());
-		for (int i = 0; i < n; i++) g.drawString(font, lines.get(i), x, top + (n == 1 ? 11 : 6 + i * 10), Draw.TEXT, false);
+		for (int i = 0; i < n; i++) g.text(font, lines.get(i), x, top + (n == 1 ? 11 : 6 + i * 10), Draw.TEXT, false);
 		if (lines.size() > n && mx >= x && mx < x + statusW && my >= top && my < py + ph) {
 			g.setTooltipForNextFrame(font, font.split(status, Math.min(300, width - 40)), mx, my);
 		}

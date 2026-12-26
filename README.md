@@ -17,7 +17,7 @@ Each Minecraft version has its own branch:
 | `26.2` | 26.2 | 0.161.0+26.2 or newer | 25 or newer |
 
 Both need Fabric Loader 0.19.5 or newer and Chat Patches **8.0.0** for the same Minecraft version, with its own
-dependencies (YACL). Mod Menu is optional. This is the `1.21.11` branch.
+dependencies (YACL). Mod Menu is optional. This is the `26.2` branch.
 
 ## Install
 Put the jar in your `mods` folder, next to Fabric API, Chat Patches and YACL. Remove Chat Patches Extended if you have

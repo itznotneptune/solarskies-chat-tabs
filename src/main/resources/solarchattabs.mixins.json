@@ -3,12 +3,13 @@
   "minVersion": "0.8",
   "package": "dev.solarskies.chattabs.mixin",
   "plugin": "dev.solarskies.chattabs.mixin.ChatTabsMixinPlugin",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "JAVA_25",
   "client": [
     "ChatComponentAccessor",
     "ChatComponentMixin",
     "ChatScreenAccessor",
     "CommandSuggestionsAccessor",
+    "GuiGraphicsExtractorAccessor",
     "SuggestionsListAccessor"
   ],
   "injectors": {

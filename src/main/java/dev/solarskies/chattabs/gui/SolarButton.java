@@ -3,7 +3,7 @@ package dev.solarskies.chattabs.gui;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
@@ -33,14 +33,14 @@ class SolarButton extends Button {
 	SolarButton tip(Component text) { setTooltip(Tooltip.create(text)); return this; }
 
 	@Override
-	protected void renderContents(GuiGraphics g, int mx, int my, float delta) {
+	protected void extractContents(GuiGraphicsExtractor g, int mx, int my, float delta) {
 		boolean hot = active && isHoveredOrFocused();
 		int fill = !active ? Draw.CARD : primary ? (hot ? 0xFFFFC163 : Draw.ACCENT) : hot ? Draw.CONTROL_HOVER : Draw.CONTROL;
 		int border = !active ? Draw.BORDER : hot ? (primary ? Draw.TEXT : danger ? Draw.BAD : Draw.ACCENT) : primary ? Draw.ACCENT_DIM : Draw.CONTROL_BORDER;
 		Draw.panel(g, getX(), getY(), getRight(), getBottom(), fill, border);
 		Font font = Minecraft.getInstance().font;
 		String text = clip(font, getMessage().getString(), width - 4);
-		g.drawString(font, text, getX() + (width - font.width(text)) / 2, getY() + (height - 8) / 2,
+		g.text(font, text, getX() + (width - font.width(text)) / 2, getY() + (height - 8) / 2,
 				!active ? Draw.FAINT : primary ? Draw.DARK : danger ? Draw.BAD : Draw.TEXT, false);
 	}
 
@@ -59,7 +59,7 @@ class SolarButton extends Button {
 		}
 
 		@Override
-		protected void renderContents(GuiGraphics g, int mx, int my, float delta) {
+		protected void extractContents(GuiGraphicsExtractor g, int mx, int my, float delta) {
 			int x = getX(), y = getY();
 			if (active && isHoveredOrFocused()) Draw.pill(g, x - 1, y - 1, x + 25, y + 13, Draw.TEXT);
 			Draw.pill(g, x, y, x + 24, y + 12, on && active ? Draw.ACCENT : 0xFF45426B);
@@ -80,13 +80,13 @@ class SolarButton extends Button {
 		}
 
 		@Override
-		protected void renderContents(GuiGraphics g, int mx, int my, float delta) {
+		protected void extractContents(GuiGraphicsExtractor g, int mx, int my, float delta) {
 			int x = getX(), y = getY();
 			boolean hot = isHoveredOrFocused();
 			if (selected || hot) Draw.round(g, x, y, getRight(), getBottom(), selected ? Draw.SELECTED : Draw.CARD_HOVER);
 			if (selected) g.fill(x, y + 2, x + 2, getBottom() - 2, Draw.ACCENT);
 			Font font = Minecraft.getInstance().font;
-			g.drawString(font, clip(font, getMessage().getString(), width - 10 - indent), x + 7 + indent, y + 4, selected || hot ? Draw.TEXT : Draw.MUTED, false);
+			g.text(font, clip(font, getMessage().getString(), width - 10 - indent), x + 7 + indent, y + 4, selected || hot ? Draw.TEXT : Draw.MUTED, false);
 		}
 	}
 }

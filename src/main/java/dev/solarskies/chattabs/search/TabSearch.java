@@ -7,7 +7,7 @@ import dev.solarskies.chattabs.core.MessageRecord;
 import dev.solarskies.chattabs.core.SessionMirror;
 import dev.solarskies.chattabs.core.TabState;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.GuiMessage;
+import net.minecraft.client.multiplayer.chat.GuiMessage;
 import net.minecraft.client.gui.screens.ChatScreen;
 import org.apache.commons.lang3.Strings;
 import org.jetbrains.annotations.Nullable;
