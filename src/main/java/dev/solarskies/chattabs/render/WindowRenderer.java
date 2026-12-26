@@ -96,8 +96,8 @@ public final class WindowRenderer {
 			for (int j = lines.size() - 1; j >= 0 && drawn < maxLines; j--) {
 				y -= lineHeight;
 				int pad = (lineHeight - 9) / 2;
-				g.fill(0, y - pad - 1, width, y + 9 + pad, RenderSupport.argb(look.bgOpacity() * alpha, RenderSupport.WINDOW_BG));
-				g.fill(0, y - pad - 1, 1, y + 9 + pad, RenderSupport.argb(look.textOpacity() * alpha, Draw.ACCENT));
+				g.fill(0, y - 1, width, y - 1 + lineHeight, RenderSupport.argb(look.bgOpacity() * alpha, RenderSupport.WINDOW_BG));
+				g.fill(0, y - 1, 1, y - 1 + lineHeight, RenderSupport.argb(look.textOpacity() * alpha, Draw.ACCENT));
 				g.text(font, lines.get(j), RenderSupport.PADDING, y + pad, RenderSupport.argb(look.textOpacity() * alpha, 0xFFFFFF), true);
 				drawn++;
 			}
