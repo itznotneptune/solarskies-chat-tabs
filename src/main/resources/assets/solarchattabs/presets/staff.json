@@ -1,0 +1,316 @@
+{
+  "cpextendedExport": 1,
+  "kind": "layout",
+  "windows": [
+    {
+      "id": "window-1",
+      "enabled": true,
+      "anchor": "TOP_LEFT",
+      "x": 0.10208333333333333,
+      "y": 0.00945179584120983,
+      "width": 0.24270833333333333,
+      "height": 0.1833648393194707,
+      "tabs": [
+        {
+          "id": "tab-1",
+          "name": "Staff Chat",
+          "enabled": true,
+          "hideFromMainChat": true,
+          "restoreHistory": true,
+          "matchAll": false,
+          "include": [
+            {
+              "mode": "literal",
+              "pattern": "[SC]",
+              "caseSensitive": false
+            },
+            {
+              "mode": "literal",
+              "pattern": "[AC]",
+              "caseSensitive": false
+            }
+          ],
+          "exclude": []
+        },
+        {
+          "id": "tab-14",
+          "name": "Event Staff Chat",
+          "enabled": true,
+          "hideFromMainChat": true,
+          "restoreHistory": true,
+          "matchAll": false,
+          "include": [
+            {
+              "mode": "literal",
+              "pattern": "[EVENT STAFF]",
+              "caseSensitive": false
+            }
+          ],
+          "exclude": []
+        }
+      ],
+      "selectedTab": "tab-1"
+    },
+    {
+      "id": "window-4",
+      "enabled": true,
+      "anchor": "TOP_LEFT",
+      "x": 0.0010416666666666667,
+      "y": 0.19848771266540643,
+      "width": 0.34479166666666666,
+      "height": 0.2003780718336484,
+      "tabs": [
+        {
+          "id": "tab-3",
+          "name": "Monitors",
+          "enabled": true,
+          "hideFromMainChat": true,
+          "restoreHistory": true,
+          "matchAll": false,
+          "include": [
+            {
+              "mode": "literal",
+              "pattern": "[MONITORING]",
+              "caseSensitive": false
+            }
+          ],
+          "exclude": []
+        },
+        {
+          "id": "tab-5",
+          "name": "Fishing",
+          "enabled": true,
+          "hideFromMainChat": true,
+          "restoreHistory": true,
+          "matchAll": false,
+          "include": [
+            {
+              "mode": "regex",
+              "pattern": "^\\s*\\+\\s+.+?\\s+\\[(?:\\d+x\\s+)?[^\\]]+\\]\\s+\\$[\\d,.]+[kKmMbBtT]?\\s*\\|.*$",
+              "caseSensitive": false
+            }
+          ],
+          "exclude": []
+        },
+        {
+          "id": "tab-6",
+          "name": "Enchant Procs",
+          "enabled": true,
+          "hideFromMainChat": true,
+          "restoreHistory": true,
+          "matchAll": false,
+          "include": [
+            {
+              "mode": "literal",
+              "pattern": "(Fishing Bomb)",
+              "caseSensitive": false
+            },
+            {
+              "mode": "literal",
+              "pattern": "(Treasure Bite)",
+              "caseSensitive": false
+            },
+            {
+              "mode": "literal",
+              "pattern": "(Token Finder)",
+              "caseSensitive": false
+            },
+            {
+              "mode": "literal",
+              "pattern": "(Lucky Block)",
+              "caseSensitive": false
+            },
+            {
+              "mode": "literal",
+              "pattern": "[TIDAL RUSH]",
+              "caseSensitive": true
+            },
+            {
+              "mode": "literal",
+              "pattern": "(Treasure Chest)",
+              "caseSensitive": false
+            },
+            {
+              "mode": "literal",
+              "pattern": "[FISHING FRENZY]",
+              "caseSensitive": false
+            },
+            {
+              "mode": "literal",
+              "pattern": "(Scavenger)",
+              "caseSensitive": false
+            },
+            {
+              "mode": "literal",
+              "pattern": "(Key Finder)",
+              "caseSensitive": false
+            },
+            {
+              "mode": "literal",
+              "pattern": "[Fishing Bomb]",
+              "caseSensitive": false
+            },
+            {
+              "mode": "literal",
+              "pattern": "(Insanity)",
+              "caseSensitive": false
+            }
+          ],
+          "exclude": []
+        },
+        {
+          "id": "tab-7",
+          "name": "Slot Finder",
+          "enabled": true,
+          "hideFromMainChat": true,
+          "restoreHistory": true,
+          "matchAll": false,
+          "include": [
+            {
+              "mode": "literal",
+              "pattern": "(Slot Finder)",
+              "caseSensitive": false
+            }
+          ],
+          "exclude": []
+        },
+        {
+          "id": "tab-10",
+          "name": "empty space",
+          "enabled": false,
+          "hideFromMainChat": true,
+          "restoreHistory": true,
+          "matchAll": false,
+          "include": [
+            {
+              "mode": "regex",
+              "pattern": "^\\s*$",
+              "caseSensitive": false
+            }
+          ],
+          "exclude": []
+        }
+      ],
+      "selectedTab": "tab-3"
+    },
+    {
+      "id": "window-5",
+      "enabled": true,
+      "anchor": "TOP_LEFT",
+      "x": 0.7177083333333333,
+      "y": 0.007561436672967864,
+      "width": 0.28020833333333334,
+      "height": 0.3686200378071834,
+      "tabs": [
+        {
+          "id": "tab-4",
+          "name": "Leave/Join",
+          "enabled": true,
+          "hideFromMainChat": true,
+          "restoreHistory": true,
+          "matchAll": false,
+          "include": [
+            {
+              "mode": "literal",
+              "pattern": "[+]",
+              "caseSensitive": false
+            },
+            {
+              "mode": "literal",
+              "pattern": "[-]",
+              "caseSensitive": false
+            }
+          ],
+          "exclude": []
+        },
+        {
+          "id": "tab-11",
+          "name": "monitor",
+          "enabled": true,
+          "hideFromMainChat": true,
+          "restoreHistory": true,
+          "matchAll": false,
+          "include": [
+            {
+              "mode": "literal",
+              "pattern": "[CMD SPY]",
+              "caseSensitive": false
+            },
+            {
+              "mode": "literal",
+              "pattern": "[SPY]",
+              "caseSensitive": false
+            }
+          ],
+          "exclude": []
+        },
+        {
+          "id": "tab-12",
+          "name": "pm",
+          "enabled": true,
+          "hideFromMainChat": true,
+          "restoreHistory": true,
+          "matchAll": false,
+          "include": [
+            {
+              "mode": "regex",
+              "pattern": "^\\[CMD SPY\\] \\.?\\w+: /pmr?(?:\\s.*)?$",
+              "caseSensitive": false
+            }
+          ],
+          "exclude": []
+        },
+        {
+          "id": "tab-13",
+          "name": "plot spy",
+          "enabled": true,
+          "hideFromMainChat": true,
+          "restoreHistory": true,
+          "matchAll": false,
+          "include": [
+            {
+              "mode": "literal",
+              "pattern": "[SPY]",
+              "caseSensitive": false
+            }
+          ],
+          "exclude": []
+        }
+      ],
+      "selectedTab": "tab-11"
+    },
+    {
+      "id": "window-2",
+      "enabled": true,
+      "anchor": "TOP_LEFT",
+      "x": 0.7041666666666667,
+      "y": 0.6408317580340265,
+      "width": 0.2947916666666667,
+      "height": 0.1720226843100189,
+      "tabs": [
+        {
+          "id": "tab-2",
+          "name": "Vulcan/LPX",
+          "enabled": true,
+          "hideFromMainChat": true,
+          "restoreHistory": true,
+          "matchAll": false,
+          "include": [
+            {
+              "mode": "literal",
+              "pattern": "[KAREN]",
+              "caseSensitive": false
+            },
+            {
+              "mode": "literal",
+              "pattern": "LPX >>",
+              "caseSensitive": false
+            }
+          ],
+          "exclude": []
+        }
+      ],
+      "selectedTab": "tab-2"
+    }
+  ]
+}

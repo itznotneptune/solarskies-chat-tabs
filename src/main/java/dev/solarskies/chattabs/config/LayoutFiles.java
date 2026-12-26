@@ -5,6 +5,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
@@ -62,6 +63,15 @@ public final class LayoutFiles {
 		try {
 			if (Files.size(p) > LayoutTransfer.MAX_TEXT) return null;
 			return Files.readString(p, StandardCharsets.UTF_8);
+		} catch (IOException e) {
+			return null;
+		}
+	}
+
+	/** The bundled staff layout (an ordinary export), or null if it can't be read. */
+	public static @Nullable String staffPreset() {
+		try (InputStream in = LayoutFiles.class.getResourceAsStream("/assets/solarchattabs/presets/staff.json")) {
+			return in == null ? null : new String(in.readAllBytes(), StandardCharsets.UTF_8);
 		} catch (IOException e) {
 			return null;
 		}

@@ -7,6 +7,7 @@ Staff mod for SolarSkies that sorts chat into separate windows and tabs. Client-
 - Include and exclude filters per tab, as plain text or regex. A regex can't freeze the game.
 - Keep a tab's messages out of the main chat.
 - Export and import windows and tabs, to share a layout with other staff.
+- Built-in staff preset: **Import / Export** → **Add staff tabs** adds ready-made SolarSkies staff windows and tabs.
 
 ## Versions
 Each Minecraft version has its own branch:
