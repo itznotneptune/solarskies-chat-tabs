@@ -1,0 +1,17 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.solarskies.chattabs.mixin",
+  "plugin": "dev.solarskies.chattabs.mixin.ChatTabsMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "ChatComponentAccessor",
+    "ChatComponentMixin",
+    "ChatScreenAccessor",
+    "CommandSuggestionsAccessor",
+    "SuggestionsListAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

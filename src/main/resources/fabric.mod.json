@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "solarchattabs",
+  "version": "${version}",
+  "name": "SolarSkies Chat Tabs",
+  "description": "SolarSkies staff mod that sorts chat into separate windows and tabs. Add-on for Chat Patches; not affiliated with or endorsed by the Chat Patches project.",
+  "authors": ["Neptune"],
+  "icon": "assets/solarchattabs/icon.png",
+  "contact": {
+    "sources": "https://github.com/itznotneptune/solarskies-chat-tabs",
+    "issues": "https://github.com/itznotneptune/solarskies-chat-tabs/issues"
+  },
+  "license": "LGPL-3.0-only",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.solarskies.chattabs.SolarChatTabs"],
+    "modmenu": ["dev.solarskies.chattabs.gui.ModMenuEntry"]
+  },
+  "mixins": ["solarchattabs.mixins.json"],
+  "depends": {
+    "java": ">=21",
+    "minecraft": "=1.21.11",
+    "chatpatches": "=8.0.0",
+    "fabricloader": ">=${loader_version}",
+    "fabric-lifecycle-events-v1": ">=${lifecycle_version}",
+    "fabric-rendering-v1": ">=${rendering_version}",
+    "fabric-screen-api-v1": ">=${screen_version}",
+    "fabric-key-binding-api-v1": ">=${keybinding_version}"
+  },
+  "breaks": {
+    "cpextended": "*"
+  },
+  "suggests": {
+    "modmenu": "*"
+  }
+}
