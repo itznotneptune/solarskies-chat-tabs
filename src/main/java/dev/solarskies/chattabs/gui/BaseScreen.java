@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-only
 package dev.solarskies.chattabs.gui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.solarskies.chattabs.SolarChatTabs;
 import dev.solarskies.chattabs.config.ConfigEdit;
 import dev.solarskies.chattabs.config.ConfigManager;
@@ -12,6 +13,8 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -64,9 +67,14 @@ abstract class BaseScreen extends Screen {
 	private record Text(FormattedCharSequence line, int x, int y, int color) {}
 	private record Box(int y, int h) {}
 
+	/** One entry of a dropdown. */
+	protected record Choice(Component label, boolean current, Runnable pick) {}
+
 	protected final @Nullable Screen parent;
 	protected Component status = Component.empty();
-	private final Pane content = new Pane(), nav = new Pane();
+	private final Pane content = new Pane(), nav = new Pane(), menu = new Pane();
+	/** While a dropdown is open, it alone takes input. */
+	private boolean menuOpen;
 	private final List<Box> cards = new ArrayList<>();
 	private final List<Text> texts = new ArrayList<>();
 	private int px, py, pw, ph, statusW;
@@ -90,6 +98,8 @@ abstract class BaseScreen extends Screen {
 		nav.bounds(px + 1, py + HEADER + 1, side, inner - 2);
 		content.bounds(px + side + 8, py + HEADER + 6, pw - side - 16, inner - 12);
 		statusW = pw - 24;
+		menuOpen = false;
+		menu.widgets.clear();
 		cards.clear();
 		texts.clear();
 		build(); // before the sidebar, so the Tab key reaches the settings first
@@ -254,6 +264,78 @@ abstract class BaseScreen extends Screen {
 		return new SolarButton.Toggle(Component.translatable(key, Component.translatable(on ? "solarchattabs.gui.on" : "solarchattabs.gui.off")), on, flip);
 	}
 
+	/** A button that opens a list of choices below it. */
+	protected SolarButton dropdown(Component label, List<Choice> choices) {
+		return new SolarButton(Component.empty().append(label).append(" \u25BC"), b -> openMenu(b, choices));
+	}
+
+	private void openMenu(AbstractWidget anchor, List<Choice> choices) {
+		closeMenu();
+		int w = anchor.getWidth();
+		for (Choice c : choices) w = Math.max(w, font.width(c.label()) + 14);
+		w = Math.min(w, Math.min(240, pw - 16));
+		int length = 2;
+		Map<AbstractWidget, Integer> items = new LinkedHashMap<>();
+		for (Choice c : choices) {
+			SolarButton.Nav item = new SolarButton.Nav(c.label(), w - 4, 0, c.current(), () -> {
+				if (!menuOpen) return; // still focused after it was picked
+				closeMenu();
+				c.pick().run();
+			});
+			items.put(item, length);
+			length += item.getHeight() + 1;
+		}
+		length++;
+		// Below the button, or above it when there's more room; scrolls if it fits neither way.
+		int below = py + ph - 4 - anchor.getBottom(), above = anchor.getY() - py - 4;
+		boolean down = length <= below || below >= above;
+		int h = Math.min(length, down ? below : above);
+		int x = Math.max(px + 4, Math.min(anchor.getX(), px + pw - 8 - w));
+		menu.bounds(x, down ? anchor.getBottom() + 1 : anchor.getY() - 1 - h, w, h);
+		menu.length = length;
+		menu.scroll = 0;
+		menu.widgets.putAll(items);
+		for (AbstractWidget item : items.keySet()) {
+			item.setX(x + 2);
+			addWidget(item);
+		}
+		menu.place();
+		menuOpen = true;
+		setFocused(items.keySet().iterator().next());
+	}
+
+	private void closeMenu() {
+		if (!menuOpen) return;
+		menuOpen = false;
+		setFocused(null);
+		menu.widgets.keySet().forEach(this::removeWidget);
+		menu.widgets.clear();
+	}
+
+	@Override
+	public List<? extends GuiEventListener> children() {
+		return menuOpen ? List.copyOf(menu.widgets.keySet()) : super.children();
+	}
+
+	/** A click outside an open dropdown only closes it. */
+	@Override
+	public boolean mouseClicked(MouseButtonEvent e, boolean doubleClick) {
+		if (menuOpen && !menu.contains(e.x(), e.y())) {
+			closeMenu();
+			return true;
+		}
+		return super.mouseClicked(e, doubleClick);
+	}
+
+	@Override
+	public boolean keyPressed(KeyEvent e) {
+		if (menuOpen && e.key() == InputConstants.KEY_ESCAPE) {
+			closeMenu();
+			return true;
+		}
+		return super.keyPressed(e);
+	}
+
 	/** A text field; {@code width} includes the panel drawn around it. */
 	protected EditBox field(int width, Component narration, int maxLength, String value, Consumer<String> onChange) {
 		EditBox box = new EditBox(font, 0, 0, width - 2 * FIELD_PAD, 10, narration);
@@ -267,7 +349,7 @@ abstract class BaseScreen extends Screen {
 
 	/** Scrolls until the widget is in view. */
 	public void reveal(AbstractWidget w) {
-		for (Pane p : List.of(content, nav)) {
+		for (Pane p : List.of(content, nav, menu)) {
 			Integer top = p.widgets.get(w);
 			if (top == null) continue;
 			if (top - p.scroll < 4) p.scroll = top - 4;
@@ -277,7 +359,8 @@ abstract class BaseScreen extends Screen {
 	}
 
 	private boolean clippedAt(GuiEventListener w, double mx, double my) {
-		return content.widgets.containsKey(w) && !content.contains(mx, my) || nav.widgets.containsKey(w) && !nav.contains(mx, my);
+		return content.widgets.containsKey(w) && !content.contains(mx, my) || nav.widgets.containsKey(w) && !nav.contains(mx, my)
+				|| menu.widgets.containsKey(w) && !menu.contains(mx, my);
 	}
 
 	/** Scrolled-out widgets can't be clicked. */
@@ -295,7 +378,7 @@ abstract class BaseScreen extends Screen {
 
 	@Override
 	public boolean mouseScrolled(double mx, double my, double sx, double sy) {
-		for (Pane p : List.of(content, nav)) {
+		for (Pane p : menuOpen ? List.of(menu) : List.of(content, nav)) {
 			if (!p.contains(mx, my)) continue;
 			p.scroll -= sy * 18;
 			p.place();
@@ -374,7 +457,8 @@ abstract class BaseScreen extends Screen {
 	// ---------------------------------------------------------------- drawing
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
+	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+		int mx = menuOpen ? -1 : mouseX, my = menuOpen ? -1 : mouseY; // nothing under an open dropdown reacts to the mouse
 		int right = px + pw, bottom = py + ph;
 		Draw.panel(g, px, py, right, bottom, Draw.PANEL, Draw.BORDER);
 		g.fill(px + 1, py + HEADER, nav.x + nav.w, bottom - FOOTER, Draw.SIDEBAR);
@@ -397,6 +481,10 @@ abstract class BaseScreen extends Screen {
 
 		footerStatus(g, mx, my);
 		super.extractRenderState(g, mx, my, delta); // the footer buttons
+		if (!menuOpen) return;
+		g.nextStratum();
+		Draw.panel(g, menu.x - 1, menu.y - 1, menu.x + menu.w + 1, menu.y + menu.h + 1, Draw.PANEL | 0xFF000000, Draw.ACCENT_DIM);
+		pane(g, menu, mouseX, mouseY, delta);
 	}
 
 	private void header(GuiGraphicsExtractor g, int mx, int my) {

@@ -49,15 +49,13 @@ public final class DeleteWindowScreen extends BaseScreen {
 		section(getTitle());
 		for (ExtendedConfig.Tab t : tabs()) {
 			String id = t.id(), current = choice.get(id);
-			Component label = current == null ? Component.translatable("solarchattabs.gui.delete") : Component.literal("-> " + Labels.window(current));
-			SolarButton cycle = new SolarButton(label, 100, b -> {
-				// cycle: delete -> each destination -> delete
-				int k = current == null ? -1 : dest.indexOf(current);
-				choice.put(id, k + 1 < dest.size() ? dest.get(k + 1) : null);
-				rebuildWidgets();
-			});
+			Component label = current == null ? Component.translatable("solarchattabs.gui.delete") : Component.translatable("solarchattabs.gui.move_to", Labels.window(current));
+			List<Choice> choices = new ArrayList<>();
+			choices.add(new Choice(Component.translatable("solarchattabs.gui.delete"), current == null, () -> choose(id, null)));
+			for (String d : dest) choices.add(new Choice(Component.translatable("solarchattabs.gui.move_to", WindowScreen.title(d)), d.equals(current), () -> choose(id, d)));
+			SolarButton pick = dropdown(label, choices);
 			card(Component.literal(WindowScreen.label(t)), Component.translatable(current == null ? "solarchattabs.gui.delete_window.deletes" : "solarchattabs.gui.delete_window.moves"),
-					current == null ? cycle.danger() : cycle);
+					current == null ? pick.danger() : pick);
 		}
 		footer(button("gui.cancel", this::onClose), button("solarchattabs.gui.delete_window", this::deleteNow).danger());
 	}
