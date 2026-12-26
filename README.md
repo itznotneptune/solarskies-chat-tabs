@@ -45,7 +45,7 @@ Menu, or right-click a chat window and choose **Window settings...**.
 - **With chat closed**, windows show their newest lines, fading like the vanilla chat. They're hidden by F1, by Chat Visibility: Hidden, when disabled, and when you hide them.
 - **With chat open** (the chat input box stays focused):
   - **Click a tab** to select it; selecting it clears its unread count.
-  - **Drag the strip background** to move a window; **drag the bottom-right grip** to resize it. Positions are saved.
+  - **Drag the strip background** to move a window; **drag the bottom-right grip** to resize it. Edges snap to the screen, the chat input bar, the main chat and other windows; hold **Shift** to place it freely. Positions are saved.
   - **Scroll** with the mouse wheel or the scrollbar. Each window scrolls independently.
   - **Drag a tab** onto another window's tab strip to move it there. Drop it on empty space to put it in a new window. Dropping on the chat input, on Chat Patches' controls or on another window's body cancels, and so does Esc.
   - When tabs don't fit, use the strip's **arrows** or the wheel over the strip. An arrow turns gold if a tab scrolled out of view has unread messages, and red if one is suspended.
